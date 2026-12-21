@@ -14,6 +14,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import 'book_source/reader_book_source_controller.dart';
+import 'book_source/reader_book_source_ui.dart';
 import 'boss_key_hotkey_registrar.dart';
 import 'platform_window_controller_base.dart';
 import 'reader_book.dart';
@@ -132,11 +134,13 @@ class CheatReaderApp extends StatelessWidget {
     required this.controller,
     required this.windowController,
     this.bossKeyHotkeyRegistrar,
+    this.bookSourceController,
   });
 
   final ReaderController controller;
   final PlatformWindowController windowController;
   final BossKeyHotkeyRegistrar? bossKeyHotkeyRegistrar;
+  final ReaderBookSourceController? bookSourceController;
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +183,7 @@ class CheatReaderApp extends StatelessWidget {
             controller: controller,
             windowController: windowController,
             bossKeyHotkeyRegistrar: bossKeyHotkeyRegistrar,
+            bookSourceController: bookSourceController,
           ),
         );
       },
@@ -192,11 +197,13 @@ class ReaderSurface extends StatefulWidget {
     required this.controller,
     required this.windowController,
     this.bossKeyHotkeyRegistrar,
+    this.bookSourceController,
   });
 
   final ReaderController controller;
   final PlatformWindowController windowController;
   final BossKeyHotkeyRegistrar? bossKeyHotkeyRegistrar;
+  final ReaderBookSourceController? bookSourceController;
 
   @override
   State<ReaderSurface> createState() => _ReaderSurfaceState();
@@ -333,6 +340,7 @@ class _ReaderSurfaceState extends State<ReaderSurface>
           return _ReaderControlPanel(
             controller: controller,
             windowController: windowController,
+            bookSourceController: widget.bookSourceController,
             onMessage: _showMessage,
           );
         },
@@ -1390,11 +1398,13 @@ class _ReaderControlPanel extends StatefulWidget {
     required this.controller,
     required this.windowController,
     required this.onMessage,
+    this.bookSourceController,
   });
 
   final ReaderController controller;
   final PlatformWindowController windowController;
   final ValueChanged<String> onMessage;
+  final ReaderBookSourceController? bookSourceController;
 
   @override
   State<_ReaderControlPanel> createState() => _ReaderControlPanelState();
@@ -1509,6 +1519,31 @@ class _ReaderControlPanelState extends State<_ReaderControlPanel> {
     if (message != null && context.mounted) {
       widget.onMessage(message);
     }
+  }
+
+  Future<void> _openBookSourceManager(BuildContext context) async {
+    final bookSourceController = widget.bookSourceController;
+    if (bookSourceController == null) {
+      return;
+    }
+    await showReaderBookSourceManagerDialog(
+      context,
+      controller: bookSourceController,
+    );
+  }
+
+  Future<void> _openOnlineSearch(BuildContext context) async {
+    final bookSourceController = widget.bookSourceController;
+    if (bookSourceController == null) {
+      return;
+    }
+    await showReaderOnlineSearchDialog(
+      context,
+      sourceController: bookSourceController,
+      readerController: widget.controller,
+      onMessage: widget.onMessage,
+      onOpenSourceManager: () => _openBookSourceManager(context),
+    );
   }
 
   Future<void> _checkLatestVersion(BuildContext context) async {
@@ -1781,8 +1816,63 @@ class _ReaderControlPanelState extends State<_ReaderControlPanel> {
     final readerPresentation = _resolveReaderPresentation(settings);
     final customTextColor = Color(settings.customTextColorValue);
     final customTextColorHsl = HSLColor.fromColor(customTextColor);
+    final bookSourceController = widget.bookSourceController;
 
     return [
+      if (bookSourceController != null) ...[
+        _SectionTitle(title: l10n.sectionOnlineBookSources),
+        const SizedBox(height: 8),
+        AnimatedBuilder(
+          animation: bookSourceController,
+          builder: (context, _) {
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.onlineBookSourcesSummary(
+                        bookSourceController.sources.length,
+                        bookSourceController.enabledCount,
+                      ),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _openOnlineSearch(context),
+                        icon: const Icon(Icons.travel_explore_rounded),
+                        label: Text(l10n.onlineSearchAction),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _openBookSourceManager(context),
+                        icon: const Icon(Icons.source_outlined),
+                        label: Text(l10n.bookSourceManageAction),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 20),
+      ],
       _SectionTitle(title: l10n.sectionSimpleBookshelf),
       const SizedBox(height: 8),
       if (controller.bookshelf.isEmpty)

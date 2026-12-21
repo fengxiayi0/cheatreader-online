@@ -577,4 +577,209 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get textSelectionSubtitle =>
       'Select and copy text for translation. Turn off to drag the window from the text.';
+
+  @override
+  String get sectionOnlineBookSources => 'Online book sources';
+
+  @override
+  String onlineBookSourcesSummary(Object total, Object enabled) {
+    return '$enabled of $total sources enabled';
+  }
+
+  @override
+  String get onlineSearchAction => 'Search books online';
+
+  @override
+  String get bookSourceManageAction => 'Manage sources';
+
+  @override
+  String get bookSourceManagerTitle => 'Book source manager';
+
+  @override
+  String get bookSourceImportFileAction => 'Import source file';
+
+  @override
+  String get bookSourceImportUrlAction => 'Import from URL';
+
+  @override
+  String get bookSourceImportClipboardAction => 'Import from clipboard';
+
+  @override
+  String get bookSourceUrlHint => 'Book source JSON URL (https://...)';
+
+  @override
+  String get bookSourceEmpty =>
+      'No book sources imported yet. Legado-format JSON sources are supported, and you can import several at once.';
+
+  @override
+  String get bookSourceEmptyHint =>
+      'No sources are bundled. JS / XPath rules are not supported yet; a source that needs them reports the reason.';
+
+  @override
+  String bookSourceImportSuccess(Object added, Object updated) {
+    return 'Added $added, updated $updated';
+  }
+
+  @override
+  String bookSourceImportRejected(Object count, Object details) {
+    return 'Skipped $count: $details';
+  }
+
+  @override
+  String bookSourceImportFailure(Object error) {
+    return 'Source import failed: $error';
+  }
+
+  @override
+  String get bookSourceUrlInvalid => 'Enter a valid http/https URL';
+
+  @override
+  String get bookSourceImportingUrl => 'Downloading sources…';
+
+  @override
+  String get bookSourceDeleteTooltip => 'Delete source';
+
+  @override
+  String get bookSourceEnableAllAction => 'Enable all';
+
+  @override
+  String get bookSourceDisableAllAction => 'Disable all';
+
+  @override
+  String get bookSourceFilePickFailure => 'Could not open the source file';
+
+  @override
+  String get bookSourceClipboardEmpty => 'Clipboard has no book source JSON';
+
+  @override
+  String get searchBooksTitle => 'Search books online';
+
+  @override
+  String get searchBooksHint => 'Enter a book title or author';
+
+  @override
+  String get searchBooksAction => 'Search';
+
+  @override
+  String get searchBooksNoSources =>
+      'No enabled book sources. Import and enable some sources first.';
+
+  @override
+  String get searchBooksOpenSourcesAction => 'Manage sources';
+
+  @override
+  String searchBooksSearching(Object completed, Object total) {
+    return 'Searching $completed/$total sources…';
+  }
+
+  @override
+  String searchBooksProgressSummary(
+    Object count,
+    Object success,
+    Object failed,
+  ) {
+    return '$count results · $success sources succeeded · $failed failed';
+  }
+
+  @override
+  String get searchBooksNoResults => 'No matching books found';
+
+  @override
+  String get searchBooksNoQuery => 'Enter a title or author to search';
+
+  @override
+  String searchBooksFailuresTitle(Object count) {
+    return 'Show failures ($count)';
+  }
+
+  @override
+  String get searchBooksReadAction => 'Read';
+
+  @override
+  String get searchBooksCancelAction => 'Cancel';
+
+  @override
+  String get onlineBookLoading => 'Loading book details…';
+
+  @override
+  String onlineBookLoadFailure(Object error) {
+    return 'Could not load book details: $error';
+  }
+
+  @override
+  String get onlineBookRetry => 'Retry';
+
+  @override
+  String get onlineBookReadFirstChapter => 'Read first chapter';
+
+  @override
+  String get onlineBookDownloadAll => 'Download all & read';
+
+  @override
+  String onlineBookChapterListTitle(Object count) {
+    return 'Chapters ($count)';
+  }
+
+  @override
+  String get onlineBookChapterLoading => 'Loading chapter…';
+
+  @override
+  String onlineBookDownloading(Object completed, Object total) {
+    return 'Downloading chapter $completed/$total…';
+  }
+
+  @override
+  String get onlineBookDownloadCancel => 'Cancel download';
+
+  @override
+  String get onlineBookDownloadCancelled => 'Download cancelled';
+
+  @override
+  String get onlineBookDownloadEmpty => 'This book has no readable chapters';
+
+  @override
+  String onlineBookOpenFailure(Object error) {
+    return 'Could not open the book: $error';
+  }
+
+  @override
+  String onlineBookOpenedMessage(Object title) {
+    return 'Opened: $title';
+  }
+
+  @override
+  String onlineBookDownloadPartial(Object title, Object count) {
+    return 'Opened: $title ($count chapters failed)';
+  }
+
+  @override
+  String onlineBookInfoAuthor(Object author) {
+    return 'Author: $author';
+  }
+
+  @override
+  String get onlineBookInfoIntro => 'Synopsis';
+
+  @override
+  String onlineBookInfoSource(Object source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get onlineBookNoIntro => 'No synopsis';
+
+  @override
+  String onlineBookChapterFallbackTitle(Object index) {
+    return 'Chapter $index';
+  }
+
+  @override
+  String onlineBookDownloadFailure(Object error) {
+    return 'Download stopped: $error';
+  }
+
+  @override
+  String onlineBookChapterFetchFailure(Object error) {
+    return 'Could not load chapter: $error';
+  }
 }

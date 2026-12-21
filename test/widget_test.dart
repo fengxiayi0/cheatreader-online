@@ -5,6 +5,10 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:cheatreader/src/book_source/reader_book_source_controller.dart';
+import 'package:cheatreader/src/book_source/reader_book_source_http.dart';
+import 'package:cheatreader/src/book_source/reader_book_source_service.dart';
+import 'package:cheatreader/src/book_source/reader_book_source_storage.dart';
 import 'package:cheatreader/src/platform_window_controller_base.dart';
 import 'package:cheatreader/src/boss_key_hotkey_registrar.dart';
 import 'package:cheatreader/src/reader_app.dart';
@@ -20,6 +24,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 void main() {
   for (final oneLine in [true, false]) {
@@ -979,6 +985,260 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Check latest version'), findsOneWidget);
   });
+
+  testWidgets('control panel manages imported book sources', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(760, 760);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final readerController = ReaderController(
+      initialContent: 'Demo line one\nDemo line two',
+      preferencesStore: MemoryReaderPreferencesStore(
+        initialSettings: ReaderSettings.defaults.copyWith(
+          languageMode: ReaderLanguageMode.english,
+        ),
+      ),
+      windowController: _FakePlatformWindowController(),
+      fileBookmarkService: _FakeReaderFileBookmarkService(),
+      importService: _FakeReaderImportService(),
+      libraryStorage: MemoryReaderLibraryStorage(),
+    );
+    await readerController.initialize();
+    final bookSourceController = ReaderBookSourceController(
+      storage: MemoryReaderBookSourceStorage(
+        initialSources: <Map<String, dynamic>>[_testBookSourceMap()],
+      ),
+      service: ReaderBookSourceService(
+        httpClient: ReaderBookSourceHttpClient(
+          client: MockClient((_) async => http.Response('not found', 404)),
+        ),
+      ),
+    );
+    addTearDown(bookSourceController.dispose);
+    await bookSourceController.initialize();
+
+    await tester.pumpWidget(
+      CheatReaderApp(
+        controller: readerController,
+        windowController: _FakePlatformWindowController(),
+        bookSourceController: bookSourceController,
+      ),
+    );
+    await _openControlPanel(tester);
+
+    expect(find.text('Online book sources'), findsOneWidget);
+    expect(find.text('1 of 1 sources enabled'), findsOneWidget);
+    expect(find.text('Search books online'), findsOneWidget);
+
+    await tester.tap(find.text('Manage sources'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Book source manager'), findsOneWidget);
+    expect(find.text('测试源'), findsOneWidget);
+    expect(find.text('https://mock.test'), findsOneWidget);
+    expect(find.text('Import source file'), findsOneWidget);
+    expect(find.text('Import from URL'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(bookSourceController.enabledCount, 0);
+
+    await _closeTopDialog(tester);
+    expect(find.text('Book source manager'), findsNothing);
+    expect(find.text('0 of 1 sources enabled'), findsOneWidget);
+
+    await tester.tap(find.text('Search books online'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'No enabled book sources. Import and enable some sources first.',
+      ),
+      findsOneWidget,
+    );
+    await _closeTopDialog(tester);
+    await _closeTopDialog(tester);
+  });
+
+  testWidgets('online search opens fetched chapter in the reader', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(760, 760);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final client = MockClient((request) async {
+      const headers = <String, String>{
+        'content-type': 'text/html; charset=utf-8',
+      };
+      switch (request.url.path) {
+        case '/search':
+          return http.Response(
+            '<html><body><div class="item">'
+            '<a class="title" href="/book/1">测试之书</a>'
+            '<span class="author">作者甲</span>'
+            '</div></body></html>',
+            200,
+            headers: headers,
+          );
+        case '/book/1':
+          return http.Response(
+            '<html><body><h1 id="name">测试之书（详情）</h1>'
+            '<a class="toc" href="/toc">目录</a></body></html>',
+            200,
+            headers: headers,
+          );
+        case '/toc':
+          return http.Response(
+            '<html><body><div id="list">'
+            '<a href="/c/1">第一章 在线</a>'
+            '</div></body></html>',
+            200,
+            headers: headers,
+          );
+        case '/c/1':
+          return http.Response(
+            '<html><body><div id="content"><p>在线正文</p></div></body></html>',
+            200,
+            headers: headers,
+          );
+      }
+      return http.Response('not found', 404);
+    });
+
+    final readerController = ReaderController(
+      initialContent: 'Demo line one\nDemo line two',
+      preferencesStore: MemoryReaderPreferencesStore(
+        initialSettings: ReaderSettings.defaults.copyWith(
+          languageMode: ReaderLanguageMode.english,
+        ),
+      ),
+      windowController: _FakePlatformWindowController(),
+      fileBookmarkService: _FakeReaderFileBookmarkService(),
+      importService: _FakeReaderImportService(),
+      libraryStorage: MemoryReaderLibraryStorage(),
+    );
+    await readerController.initialize();
+    final bookSourceController = ReaderBookSourceController(
+      storage: MemoryReaderBookSourceStorage(
+        initialSources: <Map<String, dynamic>>[_testBookSourceMap()],
+      ),
+      service: ReaderBookSourceService(
+        httpClient: ReaderBookSourceHttpClient(client: client),
+      ),
+    );
+    addTearDown(bookSourceController.dispose);
+    await bookSourceController.initialize();
+
+    await tester.pumpWidget(
+      CheatReaderApp(
+        controller: readerController,
+        windowController: _FakePlatformWindowController(),
+        bookSourceController: bookSourceController,
+      ),
+    );
+    await _openControlPanel(tester);
+
+    await tester.tap(find.text('Search books online'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, '测试');
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('测试之书'), findsOneWidget);
+    expect(find.text('作者甲'), findsOneWidget);
+    expect(find.text('测试源'), findsOneWidget);
+
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('测试之书（详情）'), findsOneWidget);
+    expect(find.text('Author: 作者甲'), findsOneWidget);
+    expect(find.text('Read first chapter'), findsOneWidget);
+    expect(find.text('Download all & read'), findsOneWidget);
+    expect(find.text('第一章 在线'), findsOneWidget);
+
+    await tester.tap(find.text('Read first chapter'));
+    await tester.pumpAndSettle();
+
+    expect(readerController.currentDisplayName, '测试之书（详情）');
+    expect(readerController.lineAt(0), '第一章 在线');
+    expect(readerController.lineAt(1), '在线正文');
+    expect(
+      ReaderController.isOnlineBookPath(readerController.currentBook!.path),
+      isTrue,
+    );
+    expect(find.text('Opened: 测试之书（详情）'), findsOneWidget);
+
+    // Download the whole book through the same dialogs and confirm it opens.
+    await tester.tap(find.text('Search books online'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '测试');
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Download all & read'));
+    await tester.pumpAndSettle();
+
+    expect(readerController.currentDisplayName, '测试之书（详情）');
+    expect(readerController.lineAt(0), '测试之书（详情）');
+    expect(readerController.lineAt(1), '作者：作者甲');
+    expect(readerController.lineAt(4), '在线正文');
+    expect(readerController.totalLineCount, 5);
+    expect(find.text('Opened: 测试之书（详情）'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+}
+
+Future<void> _openControlPanel(WidgetTester tester) async {
+  final readerCenter = tester.getCenter(find.byType(GestureDetector).first);
+  await tester.tapAt(readerCenter);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tapAt(readerCenter);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tapAt(readerCenter, buttons: kSecondaryMouseButton);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _closeTopDialog(WidgetTester tester) async {
+  final closeButton = find
+      .descendant(
+        of: find.byType(Dialog).last,
+        matching: find.byIcon(Icons.close),
+      )
+      .last;
+  await tester.tap(closeButton);
+  await tester.pumpAndSettle();
+}
+
+Map<String, dynamic> _testBookSourceMap() {
+  return <String, dynamic>{
+    'bookSourceName': '测试源',
+    'bookSourceUrl': 'https://mock.test',
+    'searchUrl': '/search?q={{key}}',
+    'ruleSearch': <String, Object?>{
+      'bookList': '.item',
+      'name': '.title@text',
+      'author': '.author@text',
+      'bookUrl': '.title@href',
+    },
+    'ruleBookInfo': <String, Object?>{
+      'name': '#name@text',
+      'author': '.author@text',
+      'tocUrl': '.toc@href',
+    },
+    'ruleToc': <String, Object?>{
+      'chapterList': '#list a',
+      'chapterName': '@text',
+      'chapterUrl': '@href',
+    },
+    'ruleContent': <String, Object?>{'content': '#content@html'},
+  };
 }
 
 Color _dimmedColor(Color color, double factor) {

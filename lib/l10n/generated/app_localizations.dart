@@ -1105,6 +1105,334 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select and copy text for translation. Turn off to drag the window from the text.'**
   String get textSelectionSubtitle;
+
+  /// No description provided for @sectionOnlineBookSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Online book sources'**
+  String get sectionOnlineBookSources;
+
+  /// No description provided for @onlineBookSourcesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{enabled} of {total} sources enabled'**
+  String onlineBookSourcesSummary(Object total, Object enabled);
+
+  /// No description provided for @onlineSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search books online'**
+  String get onlineSearchAction;
+
+  /// No description provided for @bookSourceManageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sources'**
+  String get bookSourceManageAction;
+
+  /// No description provided for @bookSourceManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book source manager'**
+  String get bookSourceManagerTitle;
+
+  /// No description provided for @bookSourceImportFileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import source file'**
+  String get bookSourceImportFileAction;
+
+  /// No description provided for @bookSourceImportUrlAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from URL'**
+  String get bookSourceImportUrlAction;
+
+  /// No description provided for @bookSourceImportClipboardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from clipboard'**
+  String get bookSourceImportClipboardAction;
+
+  /// No description provided for @bookSourceUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Book source JSON URL (https://...)'**
+  String get bookSourceUrlHint;
+
+  /// No description provided for @bookSourceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No book sources imported yet. Legado-format JSON sources are supported, and you can import several at once.'**
+  String get bookSourceEmpty;
+
+  /// No description provided for @bookSourceEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No sources are bundled. JS / XPath rules are not supported yet; a source that needs them reports the reason.'**
+  String get bookSourceEmptyHint;
+
+  /// No description provided for @bookSourceImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {added}, updated {updated}'**
+  String bookSourceImportSuccess(Object added, Object updated);
+
+  /// No description provided for @bookSourceImportRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {count}: {details}'**
+  String bookSourceImportRejected(Object count, Object details);
+
+  /// No description provided for @bookSourceImportFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Source import failed: {error}'**
+  String bookSourceImportFailure(Object error);
+
+  /// No description provided for @bookSourceUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid http/https URL'**
+  String get bookSourceUrlInvalid;
+
+  /// No description provided for @bookSourceImportingUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading sources…'**
+  String get bookSourceImportingUrl;
+
+  /// No description provided for @bookSourceDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete source'**
+  String get bookSourceDeleteTooltip;
+
+  /// No description provided for @bookSourceEnableAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable all'**
+  String get bookSourceEnableAllAction;
+
+  /// No description provided for @bookSourceDisableAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable all'**
+  String get bookSourceDisableAllAction;
+
+  /// No description provided for @bookSourceFilePickFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the source file'**
+  String get bookSourceFilePickFailure;
+
+  /// No description provided for @bookSourceClipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard has no book source JSON'**
+  String get bookSourceClipboardEmpty;
+
+  /// No description provided for @searchBooksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search books online'**
+  String get searchBooksTitle;
+
+  /// No description provided for @searchBooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a book title or author'**
+  String get searchBooksHint;
+
+  /// No description provided for @searchBooksAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchBooksAction;
+
+  /// No description provided for @searchBooksNoSources.
+  ///
+  /// In en, this message translates to:
+  /// **'No enabled book sources. Import and enable some sources first.'**
+  String get searchBooksNoSources;
+
+  /// No description provided for @searchBooksOpenSourcesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sources'**
+  String get searchBooksOpenSourcesAction;
+
+  /// No description provided for @searchBooksSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching {completed}/{total} sources…'**
+  String searchBooksSearching(Object completed, Object total);
+
+  /// No description provided for @searchBooksProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results · {success} sources succeeded · {failed} failed'**
+  String searchBooksProgressSummary(
+    Object count,
+    Object success,
+    Object failed,
+  );
+
+  /// No description provided for @searchBooksNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching books found'**
+  String get searchBooksNoResults;
+
+  /// No description provided for @searchBooksNoQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title or author to search'**
+  String get searchBooksNoQuery;
+
+  /// No description provided for @searchBooksFailuresTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show failures ({count})'**
+  String searchBooksFailuresTitle(Object count);
+
+  /// No description provided for @searchBooksReadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get searchBooksReadAction;
+
+  /// No description provided for @searchBooksCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get searchBooksCancelAction;
+
+  /// No description provided for @onlineBookLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading book details…'**
+  String get onlineBookLoading;
+
+  /// No description provided for @onlineBookLoadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load book details: {error}'**
+  String onlineBookLoadFailure(Object error);
+
+  /// No description provided for @onlineBookRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get onlineBookRetry;
+
+  /// No description provided for @onlineBookReadFirstChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Read first chapter'**
+  String get onlineBookReadFirstChapter;
+
+  /// No description provided for @onlineBookDownloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all & read'**
+  String get onlineBookDownloadAll;
+
+  /// No description provided for @onlineBookChapterListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters ({count})'**
+  String onlineBookChapterListTitle(Object count);
+
+  /// No description provided for @onlineBookChapterLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading chapter…'**
+  String get onlineBookChapterLoading;
+
+  /// No description provided for @onlineBookDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading chapter {completed}/{total}…'**
+  String onlineBookDownloading(Object completed, Object total);
+
+  /// No description provided for @onlineBookDownloadCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get onlineBookDownloadCancel;
+
+  /// No description provided for @onlineBookDownloadCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Download cancelled'**
+  String get onlineBookDownloadCancelled;
+
+  /// No description provided for @onlineBookDownloadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This book has no readable chapters'**
+  String get onlineBookDownloadEmpty;
+
+  /// No description provided for @onlineBookOpenFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the book: {error}'**
+  String onlineBookOpenFailure(Object error);
+
+  /// No description provided for @onlineBookOpenedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened: {title}'**
+  String onlineBookOpenedMessage(Object title);
+
+  /// No description provided for @onlineBookDownloadPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened: {title} ({count} chapters failed)'**
+  String onlineBookDownloadPartial(Object title, Object count);
+
+  /// No description provided for @onlineBookInfoAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author: {author}'**
+  String onlineBookInfoAuthor(Object author);
+
+  /// No description provided for @onlineBookInfoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Synopsis'**
+  String get onlineBookInfoIntro;
+
+  /// No description provided for @onlineBookInfoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String onlineBookInfoSource(Object source);
+
+  /// No description provided for @onlineBookNoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'No synopsis'**
+  String get onlineBookNoIntro;
+
+  /// No description provided for @onlineBookChapterFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {index}'**
+  String onlineBookChapterFallbackTitle(Object index);
+
+  /// No description provided for @onlineBookDownloadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Download stopped: {error}'**
+  String onlineBookDownloadFailure(Object error);
+
+  /// No description provided for @onlineBookChapterFetchFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load chapter: {error}'**
+  String onlineBookChapterFetchFailure(Object error);
 }
 
 class _AppLocalizationsDelegate

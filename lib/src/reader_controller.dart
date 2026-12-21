@@ -15,6 +15,20 @@ import 'reader_settings.dart';
 import 'reader_shortcuts.dart';
 
 class ReaderController extends ChangeNotifier {
+  static const String onlineBookPathPrefix = 'online://';
+
+  static bool isOnlineBookPath(String path) =>
+      path.startsWith(onlineBookPathPrefix);
+
+  static String buildOnlineBookPath({
+    required String sourceUrl,
+    required String bookUrl,
+  }) {
+    return '$onlineBookPathPrefix'
+        '${Uri.encodeQueryComponent(sourceUrl)}|'
+        '${Uri.encodeQueryComponent(bookUrl)}';
+  }
+
   ReaderController({
     required String initialContent,
     required ReaderPreferencesStore preferencesStore,
@@ -516,12 +530,42 @@ class ReaderController extends ChangeNotifier {
     return _importFromResolvedPath(path, storedBookPath: path);
   }
 
+  /// Opens fetched online book text in the reader and stores a managed local
+  /// copy so it behaves like any other bookshelf entry afterwards.
+  Future<String?> openOnlineBook({
+    required String sourceUrl,
+    required String bookUrl,
+    required String displayName,
+    required String content,
+  }) async {
+    final storedBookPath = buildOnlineBookPath(
+      sourceUrl: sourceUrl,
+      bookUrl: bookUrl,
+    );
+    final file = ImportedTextFile(
+      path: storedBookPath,
+      displayName: displayName,
+      content: content,
+    );
+    try {
+      return await _openImportedFile(
+        file,
+        storedBookPath: storedBookPath,
+        persistManagedCopy: true,
+        createFileBookmark: false,
+      );
+    } catch (_) {
+      return stringsForSettings(_settings).importFailure;
+    }
+  }
+
   Future<String?> _importFromResolvedPath(
     String path, {
     required String storedBookPath,
     String? existingBookmark,
     String? existingStoredFilePath,
     bool persistManagedCopy = true,
+    bool createFileBookmark = true,
   }) async {
     if (!_importService.isSupportedTextFilePath(path)) {
       return stringsForSettings(_settings).importUnsupportedFormat;
@@ -535,6 +579,7 @@ class ReaderController extends ChangeNotifier {
         existingBookmark: existingBookmark,
         existingStoredFilePath: existingStoredFilePath,
         persistManagedCopy: persistManagedCopy,
+        createFileBookmark: createFileBookmark,
       );
     } catch (_) {
       _staleBookPaths.add(storedBookPath);
@@ -744,6 +789,7 @@ class ReaderController extends ChangeNotifier {
     String? existingBookmark,
     String? existingStoredFilePath,
     bool persistManagedCopy = true,
+    bool createFileBookmark = true,
   }) async {
     final existingRecord = _findBookRecord(storedBookPath);
     final displayName = existingRecord?.displayName ?? file.displayName;
@@ -763,7 +809,9 @@ class ReaderController extends ChangeNotifier {
     final bookmark =
         existingBookmark ??
         existingRecord?.fileBookmark ??
-        await _fileBookmarkService.createBookmark(file.path);
+        (createFileBookmark
+            ? await _fileBookmarkService.createBookmark(file.path)
+            : null);
 
     final nextLines = _splitLines(file.content, _settings.languageMode);
     final restoredReadLineIndex = (existingRecord?.lastReadLineIndex ?? 0)
@@ -812,6 +860,7 @@ class ReaderController extends ChangeNotifier {
   }
 
   Future<String?> _openBookshelfRecord(ReaderBookRecord record) async {
+    final isOnlineBook = isOnlineBookPath(record.path);
     if (record.storedFilePath case final storedFilePath?) {
       final localMessage = await _importFromResolvedPath(
         storedFilePath,
@@ -819,10 +868,18 @@ class ReaderController extends ChangeNotifier {
         existingBookmark: record.fileBookmark,
         existingStoredFilePath: storedFilePath,
         persistManagedCopy: false,
+        createFileBookmark: !isOnlineBook,
       );
       if (localMessage == null) {
         return null;
       }
+      if (isOnlineBook) {
+        return localMessage;
+      }
+    } else if (isOnlineBook) {
+      _staleBookPaths.add(record.path);
+      notifyListeners();
+      return stringsForSettings(_settings).importOpenFailure;
     }
 
     var resolvedPath = record.path;

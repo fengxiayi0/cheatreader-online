@@ -22,9 +22,9 @@
 </p>
 
 > [!IMPORTANT]
-> CheatReader is only a local multi-format file reader.
-> It does not support importing books or content from any URL, web link, online source, or remote feed.
-> It does not support, encourage, or endorse any act that infringes the lawful rights of writers, publishers, or other copyright holders.
+> CheatReader is a local multi-format file reader with optional support for Legado-format JSON book sources that you import yourself.
+> The app does not bundle, recommend, or operate any online site or book source; online requests go directly from your machine to the sources you configure.
+> Make sure you have the rights to your source configuration and fetched content, and follow applicable laws and site rules.
 > This project is shared for learning and technical exchange only.
 > The author does not intend to use this software for commercial activity or to profit from it.
 
@@ -44,6 +44,7 @@ CheatReader does the opposite: it stays light, quiet, and easy to tuck into the 
 - System-wide boss-key hide and restore on Windows, macOS, and Linux X11 without losing reading state
 - Support for `txt`, `epub`, `html`, `markdown`, `fb2`, `docx`, and `pdf`
 - Local managed library copies so imported books still restore after restart
+- Optional Legado-format JSON book sources for online search, chapter fetching, and whole-book reading
 - Lightweight desktop-first reading flow with drag-and-drop import
 
 <p align="center">
@@ -71,6 +72,33 @@ CheatReader does the opposite: it stays light, quiet, and easy to tuck into the 
 | `fb2` | Text extraction | Pulls FictionBook section text into the reader |
 | `docx` | Text extraction | Extracts readable document body text into the existing text-first flow |
 | `pdf` | Text extraction | Best-effort text-layer extraction; image-only or layout-heavy PDFs may fail or read imperfectly |
+
+## Online Book Sources and Search
+
+No book sources are bundled; you import your own from the **Online book sources** section of the right-click control panel:
+
+1. **Manage sources**: import from a JSON file, a JSON URL, or the clipboard. Single source objects, arrays, `sources` / `bookSources` wrapper objects, and JSON Lines are accepted. Sources with the same `bookSourceUrl` update the existing entry instead of duplicating it. You can enable, disable, enable/disable all, or delete sources.
+2. **Search online**: only enabled sources are searched (up to 6 concurrently). A failing source reports its own error without hiding results from other sources.
+3. **Open a book**: choose **Read** on a search result to load details and the chapter list. You can fetch one chapter on demand or **Download all & read**. Fetched text is stored as a managed library copy and added to the bookshelf, so it supports offline reading, reading progress, and all reader settings afterwards.
+4. A single chapter and a full download share one bookshelf entry keyed by source URL and book URL; opening another chapter or downloading the full book again replaces that entry's local copy.
+
+### Supported source rule subset
+
+Imports follow the common fields of Legado 3.0 book source JSON:
+
+- Basics: `bookSourceName`, `bookSourceUrl`, `bookSourceGroup`, `enabled`, `header`, `searchUrl`, `ruleSearch`, `ruleBookInfo`, `ruleToc`, `ruleContent`. Only text sources (`bookSourceType` empty or `0`) are accepted.
+- Search URLs: `{{key}}` / `{{searchKey}}`, `{{page}}`, `{{pageIndex}}`, `<value1,value2>` page switches, and trailing JSON request options (`method`, `body`, `charset`, `headers`). GET and POST are supported.
+- Rule families:
+  - CSS selectors (`@css:`, `@@`, or bare CSS) with common jsoup extensions such as `:eq`, `:lt`, `:gt`, `:contains`, `:containsOwn`, `:has`, and `:nth-child(An+B)`;
+  - jsoup default syntax (`class.xxx`, `id.xxx`, `tag.xxx`, `text.xxx`, `children`) with accessors such as `@text`, `@html`, `@href`, `@src`, `@attr(...)`, plus indexes and slices;
+  - JSONPath (`@json:` or `$...`) with nested paths, `[*]`, `..`, slices, unions, and simple `[?(@.field == value)]` filters;
+  - regex cleanup `##pattern##replacement##`, standalone `##pattern##replacement###` first-match extraction, and `:pattern` AllInOne lists;
+  - composition with `||`, `&&`, `%%`, and `@@`;
+  - pagination with `nextTocUrl` and `nextContentUrl`, with loop protection.
+- Charset detection respects source `charset`, response headers, and HTML `<meta charset>`, covering UTF-8, GBK / GB2312 / GB18030, and Big5.
+- Not supported yet: JavaScript rules (`@js:`, `<js>`), XPath (`@xpath:`, `//`), WebView / login / explore pages, and `@get` / `@put` variables. When a search URL or critical rule needs one of these, that source reports a clear error in the search results panel.
+
+The source list is stored as `book_sources.json` next to the bookshelf file in the app data directory.
 
 ## Run
 
@@ -185,6 +213,7 @@ This section highlights the feedback that comes up most often, so users can see 
 - [x] Add an in-app About section with version info and a bug-report entry
 - [ ] Improve the bookshelf experience with better organization and recovery for imported books
 - [x] Add more reading controls such as line spacing, reading width, and shortcut customization
+- [x] Support importing Legado book sources, online search, and chapter / full-book fetching
 - [ ] Improve desktop installation and distribution so first-time setup feels easier
 - [ ] Keep improving import stability for edge-case `epub`, `html`, and encoded text files
 

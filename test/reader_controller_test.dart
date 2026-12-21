@@ -832,6 +832,98 @@ void main() {
         1,
       );
     });
+
+    test('opens online fetched content as a managed bookshelf book', () async {
+      final prefs = MemoryReaderPreferencesStore();
+      final library = _FailingReaderLibraryStorage();
+      final controller = ReaderController(
+        initialContent: 'fallback',
+        preferencesStore: prefs,
+        windowController: FakePlatformWindowController(),
+        fileBookmarkService: FakeReaderFileBookmarkService(),
+        importService: FakeReaderImportService(managedFiles: library.files),
+        libraryStorage: library,
+      );
+      await controller.initialize();
+
+      final message = await controller.openOnlineBook(
+        sourceUrl: 'https://source.test',
+        bookUrl: 'https://source.test/book/1',
+        displayName: '在线书籍',
+        content: '第一章 开端\n正文第一行\n正文第二行',
+      );
+
+      expect(message, isNull);
+      expect(controller.currentDisplayName, '在线书籍');
+      expect(controller.lineAt(1), '正文第一行');
+      final record = controller.currentBook!;
+      expect(ReaderController.isOnlineBookPath(record.path), isTrue);
+      expect(record.fileBookmark, isNull);
+      expect(record.storedFilePath, isNotNull);
+      expect(library.files[record.storedFilePath], contains('正文第一行'));
+      expect(library.writeCount, 1);
+
+      controller.nextLine();
+      await Future<void>.delayed(Duration.zero);
+
+      final restored = ReaderController(
+        initialContent: 'fallback',
+        preferencesStore: prefs,
+        windowController: FakePlatformWindowController(),
+        fileBookmarkService: FakeReaderFileBookmarkService(),
+        importService: FakeReaderImportService(managedFiles: library.files),
+        libraryStorage: library,
+      );
+      await restored.initialize();
+
+      expect(restored.currentDisplayName, '在线书籍');
+      expect(restored.currentLineIndex, 1);
+      expect(restored.visibleText, startsWith('正文第一行'));
+      expect(restored.currentBook!.fileBookmark, isNull);
+      expect(library.writeCount, 1);
+
+      await restored.removeBookshelfEntry(record.path);
+      expect(library.files, isEmpty);
+      expect(restored.isBookStale(record.path), isFalse);
+      expect(restored.currentDisplayName, isNot('在线书籍'));
+    });
+
+    test('reports a missing online managed copy as stale', () async {
+      final prefs = MemoryReaderPreferencesStore();
+      final library = MemoryReaderLibraryStorage();
+      final controller = ReaderController(
+        initialContent: 'fallback',
+        preferencesStore: prefs,
+        windowController: FakePlatformWindowController(),
+        fileBookmarkService: FakeReaderFileBookmarkService(),
+        importService: FakeReaderImportService(managedFiles: library.files),
+        libraryStorage: library,
+      );
+      await controller.initialize();
+      await controller.openOnlineBook(
+        sourceUrl: 'https://source.test',
+        bookUrl: 'https://source.test/book/2',
+        displayName: '在线书籍二',
+        content: '第一章\n正文',
+      );
+      final record = controller.currentBook!;
+      library.files.remove(record.storedFilePath);
+
+      final restored = ReaderController(
+        initialContent: 'fallback',
+        preferencesStore: prefs,
+        windowController: FakePlatformWindowController(),
+        fileBookmarkService: FakeReaderFileBookmarkService(),
+        importService: FakeReaderImportService(managedFiles: library.files),
+        libraryStorage: library,
+      );
+      await restored.initialize();
+
+      expect(restored.isBookStale(record.path), isTrue);
+      expect(restored.currentDisplayName, isNot('在线书籍二'));
+      expect(await restored.openBookshelfEntry(record.path), isNotNull);
+      expect(restored.isBookStale(record.path), isTrue);
+    });
   });
 
   group('SharedPreferencesReaderPreferencesStore', () {

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'src/book_source/reader_book_source_controller.dart';
+import 'src/book_source/reader_book_source_storage.dart';
 import 'src/platform_window_controller.dart';
 import 'src/platform_startup_behavior.dart';
 import 'src/reader_app.dart';
@@ -36,6 +38,14 @@ Future<void> main(List<String> args) async {
   final fileBookmarkService = PlatformReaderFileBookmarkService();
   final importService = FileSelectorReaderImportService();
   final libraryStorage = PlatformReaderLibraryStorage();
+  final bookSourceController = ReaderBookSourceController(
+    storage: FileReaderBookSourceStorage(libraryStorage.resolveBaseDirectory),
+  );
+  try {
+    await bookSourceController.initialize();
+  } catch (_) {
+    // Book sources are optional; keep the local reader usable on failure.
+  }
   try {
     await windowController.initialize(settings: snapshot.settings);
   } catch (_) {
@@ -57,7 +67,11 @@ Future<void> main(List<String> args) async {
   }
 
   runApp(
-    CheatReaderApp(controller: controller, windowController: windowController),
+    CheatReaderApp(
+      controller: controller,
+      windowController: windowController,
+      bookSourceController: bookSourceController,
+    ),
   );
 }
 

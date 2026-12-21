@@ -553,4 +553,206 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textSelectionSubtitle => '开启后可拖选和复制文字，方便翻译；关闭后可拖动文字移动窗口。';
+
+  @override
+  String get sectionOnlineBookSources => '在线书源';
+
+  @override
+  String onlineBookSourcesSummary(Object total, Object enabled) {
+    return '已导入 $total 个书源，启用 $enabled 个';
+  }
+
+  @override
+  String get onlineSearchAction => '在线搜书';
+
+  @override
+  String get bookSourceManageAction => '管理书源';
+
+  @override
+  String get bookSourceManagerTitle => '书源管理';
+
+  @override
+  String get bookSourceImportFileAction => '导入书源文件';
+
+  @override
+  String get bookSourceImportUrlAction => '从网址导入';
+
+  @override
+  String get bookSourceImportClipboardAction => '从剪贴板导入';
+
+  @override
+  String get bookSourceUrlHint => '书源 JSON 链接（https://...）';
+
+  @override
+  String get bookSourceEmpty => '还没有导入书源。支持 Legado（阅读）格式的 JSON 书源，一次可以导入多个。';
+
+  @override
+  String get bookSourceEmptyHint => '不内置任何书源。JS / XPath 规则暂不支持，遇到时会显示具体原因。';
+
+  @override
+  String bookSourceImportSuccess(Object added, Object updated) {
+    return '新增 $added 个，更新 $updated 个';
+  }
+
+  @override
+  String bookSourceImportRejected(Object count, Object details) {
+    return '跳过 $count 个：$details';
+  }
+
+  @override
+  String bookSourceImportFailure(Object error) {
+    return '导入书源失败：$error';
+  }
+
+  @override
+  String get bookSourceUrlInvalid => '请输入有效的 http/https 链接';
+
+  @override
+  String get bookSourceImportingUrl => '正在下载书源…';
+
+  @override
+  String get bookSourceDeleteTooltip => '删除书源';
+
+  @override
+  String get bookSourceEnableAllAction => '全部启用';
+
+  @override
+  String get bookSourceDisableAllAction => '全部停用';
+
+  @override
+  String get bookSourceFilePickFailure => '选择书源文件失败';
+
+  @override
+  String get bookSourceClipboardEmpty => '剪贴板里没有可导入的书源 JSON';
+
+  @override
+  String get searchBooksTitle => '在线搜书';
+
+  @override
+  String get searchBooksHint => '输入书名或作者';
+
+  @override
+  String get searchBooksAction => '搜索';
+
+  @override
+  String get searchBooksNoSources => '还没有启用的书源，请先导入并启用书源。';
+
+  @override
+  String get searchBooksOpenSourcesAction => '管理书源';
+
+  @override
+  String searchBooksSearching(Object completed, Object total) {
+    return '正在搜索 $completed/$total 个书源…';
+  }
+
+  @override
+  String searchBooksProgressSummary(
+    Object count,
+    Object success,
+    Object failed,
+  ) {
+    return '找到 $count 条结果 · $success 个书源成功 · $failed 个失败';
+  }
+
+  @override
+  String get searchBooksNoResults => '没有找到匹配的书籍';
+
+  @override
+  String get searchBooksNoQuery => '请输入要搜索的书名或作者';
+
+  @override
+  String searchBooksFailuresTitle(Object count) {
+    return '查看失败原因（$count）';
+  }
+
+  @override
+  String get searchBooksReadAction => '阅读';
+
+  @override
+  String get searchBooksCancelAction => '取消';
+
+  @override
+  String get onlineBookLoading => '正在加载书籍信息…';
+
+  @override
+  String onlineBookLoadFailure(Object error) {
+    return '加载书籍信息失败：$error';
+  }
+
+  @override
+  String get onlineBookRetry => '重试';
+
+  @override
+  String get onlineBookReadFirstChapter => '阅读第一章';
+
+  @override
+  String get onlineBookDownloadAll => '下载全本并阅读';
+
+  @override
+  String onlineBookChapterListTitle(Object count) {
+    return '章节列表（$count 章）';
+  }
+
+  @override
+  String get onlineBookChapterLoading => '正在加载章节…';
+
+  @override
+  String onlineBookDownloading(Object completed, Object total) {
+    return '正在下载 $completed/$total 章…';
+  }
+
+  @override
+  String get onlineBookDownloadCancel => '取消下载';
+
+  @override
+  String get onlineBookDownloadCancelled => '已取消下载';
+
+  @override
+  String get onlineBookDownloadEmpty => '这本书没有可阅读的章节';
+
+  @override
+  String onlineBookOpenFailure(Object error) {
+    return '打开书籍失败：$error';
+  }
+
+  @override
+  String onlineBookOpenedMessage(Object title) {
+    return '已打开：$title';
+  }
+
+  @override
+  String onlineBookDownloadPartial(Object title, Object count) {
+    return '已打开：$title（$count 章加载失败）';
+  }
+
+  @override
+  String onlineBookInfoAuthor(Object author) {
+    return '作者：$author';
+  }
+
+  @override
+  String get onlineBookInfoIntro => '简介';
+
+  @override
+  String onlineBookInfoSource(Object source) {
+    return '书源：$source';
+  }
+
+  @override
+  String get onlineBookNoIntro => '暂无简介';
+
+  @override
+  String onlineBookChapterFallbackTitle(Object index) {
+    return '第 $index 章';
+  }
+
+  @override
+  String onlineBookDownloadFailure(Object error) {
+    return '下载中断：$error';
+  }
+
+  @override
+  String onlineBookChapterFetchFailure(Object error) {
+    return '加载章节失败：$error';
+  }
 }

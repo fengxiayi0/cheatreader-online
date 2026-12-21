@@ -130,8 +130,11 @@ class MemoryReaderLibraryStorage implements ReaderLibraryStorage {
     ImportedTextFile file, {
     String? existingStoredPath,
   }) async {
+    final storedName = file.displayName.toLowerCase().endsWith('.txt')
+        ? file.displayName
+        : '${file.displayName}.txt';
     final storedPath =
-        existingStoredPath ?? '/library/${_counter++}_${file.displayName}';
+        existingStoredPath ?? '/library/${_counter++}_$storedName';
     files[storedPath] = file.content;
     return StoredReaderFile(path: storedPath);
   }
