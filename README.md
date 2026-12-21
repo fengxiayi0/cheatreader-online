@@ -21,12 +21,30 @@
   <img alt="UI" src="https://img.shields.io/badge/mode-transparent%20text--only-F0E6DC?style=flat-square&labelColor=16110F&color=F0E6DC">
 </p>
 
+> [!NOTE]
+> **Modified fork** — This repository is a modified version based on [**yaoyao2mm/cheatreader**](https://github.com/yaoyao2mm/cheatreader), originally created by **yaoyao2mm**.
+> It is maintained by [fengxiayi0](https://github.com/fengxiayi0) at [fengxiayi0/cheatreader-online](https://github.com/fengxiayi0/cheatreader-online).
+> The original project is Copyright (c) 2026 yaoyao2mm and licensed under the [CheatReader Non-Commercial License](./LICENSE); this fork retains the same license and attribution and is not affiliated with or endorsed by the original author.
+> This fork adds optional support for importing declarative Legado 3.0 JSON book sources, searching enabled sources, loading book details and tables of contents, and reading or downloading chapters as local books. All original reading features remain available.
+
 > [!IMPORTANT]
 > CheatReader is a local multi-format file reader with optional support for Legado-format JSON book sources that you import yourself.
 > The app does not bundle, recommend, or operate any online site or book source; online requests go directly from your machine to the sources you configure.
 > Make sure you have the rights to your source configuration and fetched content, and follow applicable laws and site rules.
 > This project is shared for learning and technical exchange only.
 > The author does not intend to use this software for commercial activity or to profit from it.
+
+## About This Fork
+
+- **Upstream project**: [yaoyao2mm/cheatreader](https://github.com/yaoyao2mm/cheatreader), created by **yaoyao2mm**
+- **This fork**: [fengxiayi0/cheatreader-online](https://github.com/fengxiayi0/cheatreader-online), maintained by **fengxiayi0**
+- **Base revision**: upstream `v0.1.35` (`aecc8bb`), plus the fork commit adding Legado book-source support (`965e52e`)
+- **Main changes in this fork**:
+  - declarative Legado 3.0 JSON book-source import and local management;
+  - online search across enabled sources, plus book details and chapter lists;
+  - on-demand chapter fetching and whole-book download into the local library;
+  - related UI, localization, documentation, and tests.
+- **Book sources**: this repository does not bundle, publish, or recommend real third-party book sources. See [Online Book Sources and Search](#online-book-sources-and-search) for the supported format and the placeholder example in [`examples/legado-book-source.example.json`](./examples/legado-book-source.example.json).
 
 ## Why It Exists
 
@@ -75,7 +93,7 @@ CheatReader does the opposite: it stays light, quiet, and easy to tuck into the 
 
 ## Online Book Sources and Search
 
-No book sources are bundled; you import your own from the **Online book sources** section of the right-click control panel:
+No book sources are bundled; you import your own from the **Online book sources** section of the right-click control panel. This repository does not publish real third-party book sources; [`examples/legado-book-source.example.json`](./examples/legado-book-source.example.json) uses the reserved `example.com` domain and only illustrates the JSON structure.
 
 1. **Manage sources**: import from a JSON file, a JSON URL, or the clipboard. Single source objects, arrays, `sources` / `bookSources` wrapper objects, and JSON Lines are accepted. Sources with the same `bookSourceUrl` update the existing entry instead of duplicating it. You can enable, disable, enable/disable all, or delete sources.
 2. **Search online**: only enabled sources are searched (up to 6 concurrently). A failing source reports its own error without hiding results from other sources.

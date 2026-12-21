@@ -1,0 +1,42 @@
+[
+  {
+    "bookSourceName": "Example Source",
+    "bookSourceUrl": "https://example.com",
+    "bookSourceGroup": "Example",
+    "bookSourceType": 0,
+    "enabled": true,
+    "header": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://example.com/"
+    },
+    "searchUrl": "/search?q={{key}}&page={{page}}",
+    "ruleSearch": {
+      "bookList": ".book-list .item",
+      "name": ".title@text",
+      "author": ".author@text",
+      "kind": ".kind@text",
+      "lastChapter": ".latest@text",
+      "intro": ".intro@text",
+      "coverUrl": "img@src",
+      "bookUrl": ".title@href"
+    },
+    "ruleBookInfo": {
+      "name": "h1@text",
+      "author": ".author@text",
+      "intro": ".intro@text",
+      "coverUrl": ".cover@src",
+      "lastChapter": ".latest@text",
+      "tocUrl": ".toc-link@href"
+    },
+    "ruleToc": {
+      "chapterList": "#chapters li a",
+      "chapterName": "@text",
+      "chapterUrl": "@href",
+      "nextTocUrl": ".next-toc@href"
+    },
+    "ruleContent": {
+      "content": "#content@html",
+      "nextContentUrl": ".next-page@href"
+    }
+  }
+]

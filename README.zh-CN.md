@@ -21,12 +21,29 @@
   <img alt="UI" src="https://img.shields.io/badge/mode-transparent%20text--only-F0E6DC?style=flat-square&labelColor=16110F&color=F0E6DC">
 </p>
 
+> [!NOTE]
+> **修改版说明** — 本仓库是基于 [**yaoyao2mm/cheatreader**](https://github.com/yaoyao2mm/cheatreader)（原作者：**yaoyao2mm**）修改而来的衍生版本，由 [fengxiayi0](https://github.com/fengxiayi0) 维护，仓库地址为 [fengxiayi0/cheatreader-online](https://github.com/fengxiayi0/cheatreader-online)。
+> 原项目版权归 yaoyao2mm 所有（Copyright (c) 2026 yaoyao2mm），采用 [CheatReader Non-Commercial License](./LICENSE)；本仓库保留原许可证与全部署名，与原项目作者无隶属或背书关系。
+> 本修改版新增：可选的 Legado（阅读 3.0）JSON 声明式书源导入、在线搜书、加载书籍详情与目录，以及按章抓取或整本下载为本地书籍；原有本地阅读功能保持不变。
+
 > [!IMPORTANT]
 > CheatReader 默认是本地多文件格式阅读器，并可选支持由用户自行导入的 Legado（阅读）格式 JSON 书源。
 > 应用不内置、不推荐任何线上站点或书源；在线请求只从你导入的书源直接发往对应站点。
 > 请确保你对自己的书源配置及抓取内容拥有相应权利，并遵守适用法律法规与站点规则。
 > 本项目仅供学习交流使用。
 > 作者本人不会将本软件用于任何商业用途，也不会依靠本软件获利。
+
+## 关于本修改版
+
+- **上游项目**：[yaoyao2mm/cheatreader](https://github.com/yaoyao2mm/cheatreader)，作者 **yaoyao2mm**
+- **本仓库**：[fengxiayi0/cheatreader-online](https://github.com/fengxiayi0/cheatreader-online)，维护者 **fengxiayi0**
+- **基线版本**：上游 `v0.1.35`（`aecc8bb`），加上本仓库新增 Legado 书源支持的提交 `965e52e`
+- **主要改动**：
+  - 支持导入和管理声明式 Legado 3.0 JSON 书源；
+  - 支持并发搜索已启用书源、加载书籍详情与目录；
+  - 支持按章抓取正文、整本下载并保存为本地托管书籍；
+  - 补充对应的界面、本地化、文档与测试。
+- **书源发布**：本仓库不内置、不发布、不推荐任何指向第三方站点的真实书源。支持的格式说明见[在线书源与搜索](#在线书源与搜索)，占位示例见 [`examples/legado-book-source.example.json`](./examples/legado-book-source.example.json)。
 
 ## 这个项目解决什么问题
 
@@ -75,7 +92,7 @@ CheatReader 的方向相反：它更轻、更安静、更适合挂在桌面边�
 
 ## 在线书源与搜索
 
-应用不内置任何书源，需要自行导入。入口在右键控制面板的「在线书源」区域：
+应用不内置任何书源，需要自行导入。入口在右键控制面板的「在线书源」区域。本仓库不发布任何真实的第三方书源；[`examples/legado-book-source.example.json`](./examples/legado-book-source.example.json) 仅使用保留域名 `example.com` 演示 JSON 结构。
 
 1. **管理书源**：支持从 JSON 文件、JSON 链接或剪贴板导入。可识别单个书源对象、书源数组、`sources` / `bookSources` 包装对象，以及 JSON Lines；同一个 `bookSourceUrl` 会更新已有书源而不重复添加。导入后可单独启用 / 停用、全部启用 / 停用或删除。
 2. **在线搜书**：只搜索已启用的书源，默认并发 6 个；每个失败书源的原因会单独列出，不影响其他书源的结果。
